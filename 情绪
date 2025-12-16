@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>情绪释放空间 - 手机版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            touch-action: manipulation;
+        }
+        
+        :root {
+            --primary-dark: #0d1b2a;
+            --primary-blue: #1b263b;
+            --secondary-blue: #415a77;
+            --accent-red: #e63946;
+            --accent-green: #2a9d8f;
+            --accent-purple: #9b5de5;
+            --accent-yellow: #f4a261;
+            --text-light: #f8f9fa;
+            --text-dim: #adb5bd;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            --radius: 16px;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-blue) 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .app-container {
+            max-width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            overflow: hidden;
+        }
+        
+        /* 头部区域 */
+        .app-header {
+            padding: 20px 20px 15px;
+            text-align: center;
+            background: rgba(13, 27, 42, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .app-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--accent-red), var(--accent-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .app-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            line-height: 1.4;
+            max-width: 90%;
+            margin: 0 auto;
+        }
+        
+        /* 标签页导航 */
+        .tab-nav {
+            display: flex;
+            background: rgba(27, 38, 59, 0.8);
+            border-radius: 12px;
+            margin: 15px 20px;
+            padding: 5px;
+            overflow: hidden;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 14px 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-dim);
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .tab-btn.active {
+            background: rgba(155, 93, 229, 0.2);
+            color: var(--accent-purple);
+            box-shadow: var(--shadow);
+        }
+        
+        .tab-icon {
+            font-size: 1.2rem;
+        }
+        
+        /* 内容区域 */
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 20px 20px;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .tab-pane {
+            display: none;
+        }
+        
+        .tab-pane.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 情绪选择卡片 */
+        .section-title {
+            font-size: 1.3rem;
+            margin: 20px 0 15px;
+            color: var(--accent-green);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .emotion-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .emotion-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius);
+            padding: 20px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            min-height: 130px;
+        }
+        
+        .emotion-card:hover, .emotion-card.active {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+        
+        .emotion-card.anger.active {
+            border-color: var(--accent-red);
+            background: rgba(230, 57, 70, 0.1);
+        }
+        
+        .emotion-card.sadness.active {
+            border-color: var(--accent-green);
+            background: rgba(42, 157, 143, 0.1);
+        }
+        
+        .emotion-card.anxiety.active {
+            border-color: var(--accent-yellow);
+            background: rgba(244, 162, 97, 0.1);
+        }
+        
+        .emotion-card.stress.active {
+            border-color: var(--secondary-blue);
+            background: rgba(65, 90, 119, 0.1);
+        }
+        
+        .emotion-icon {
+            font-size: 2.2rem;
+        }
+        
+        .emotion-card.anger .emotion-icon {
+            color: var(--accent-red);
+        }
+        
+        .emotion-card.sadness .emotion-icon {
+            color: var(--accent-green);
+        }
+        
+        .emotion-card.anxiety .emotion-icon {
+            color: var(--accent-yellow);
+        }
+        
+        .emotion-card.stress .emotion-icon {
+            color: var(--secondary-blue);
+        }
+        
+        .emotion-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        /* 强度选择器 */
+        .intensity-slider-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .intensity-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-purple);
+        }
+        
+        .intensity-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 12px;
+            border-radius: 10px;
+            background: linear-gradient(to right, #2a9d8f, #f4a261, #e63946);
+            outline: none;
+            margin: 10px 0;
+        }
+        
+        .intensity-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+            border: 3px solid var(--accent-purple);
+        }
+        
+        .intensity-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+        
+        /* 情绪描述框 */
+        .emotion-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 18px;
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            font-size: 1rem;
+            line-height: 1.5;
+            resize: none;
+            margin-bottom: 20px;
+        }
+        
+        .emotion-textarea:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+        }
+        
+        /* 主要操作按钮 */
+        .primary-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .action-btn {
+            padding: 20px;
+            border-radius: var(--radius);
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: white;
+            box-shadow: var(--shadow);
+        }
+        
+        .action-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .action-btn.release {
+            background: linear-gradient(135deg, var(--accent-purple), #7b4cbf);
+        }
+        
+        .action-btn.clear {
+            background: linear-gradient(135deg, #6c757d, #495057);
+        }
+        
+        .action-btn.help {
+            background: linear-gradient(135deg, var(--secondary-blue), #2d3f5c);
+        }
+        
+        /* 游戏画布区域 */
+        #gameCanvas {
+            width: 100%;
+            height: 50vh;
+            min-height: 350px;
+            border-radius: var(--radius);
+            background: rgba(10, 15, 30, 0.8);
+            display: block;
+            touch-action: none;
+        }
+        
+        .game-stats {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: var(--radius);
+            margin: 15px 0 20px;
+        }
+        
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            margin-top: 5px;
+        }
+        
+        .game-instructions {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px;
+            border-radius: var(--radius);
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            line-height: 1.5;
+            margin-top: 15px;
+        }
+        
+        /* 语录卡片 */
+        .quote-card {
+            background: rgba(42, 157, 143, 0.15);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-top: 25px;
+            border-left: 5px solid var(--accent-green);
+        }
+        
+        .quote-text {
+            font-style: italic;
+            line-height: 1.6;
+            margin-bottom: 10px;
+            font-size: 1.05rem;
+        }
+        
+        .quote-author {
+            text-align: right;
+            color: var(--accent-green);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-content {
+            background: var(--primary-blue);
+            padding: 25px;
+            border-radius: var(--radius);
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 2px solid var(--accent-purple);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--accent-green);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 2rem;
+            cursor: pointer;
+            line-height: 1;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        .close-modal:active {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .resources-list {
+            list-style-type: none;
+            margin-top: 20px;
+        }
+        
+        .resources-list li {
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .resources-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .resources-list a {
+            color: var(--accent-purple);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+        
+        .resources-list a:active {
+            opacity: 0.8;
+        }
+        
+        /* 隐私声明 */
+        .privacy-note {
+            background: rgba(230, 57, 70, 0.1);
+            padding: 15px;
+            border-radius: var(--radius);
+            margin-top: 20px;
+            font-size: 0.85rem;
+            border-left: 4px solid var(--accent-red);
+            line-height: 1.5;
+        }
+        
+        /* 底部区域 */
+        .app-footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(13, 27, 42, 0.8);
+        }
+        
+        /* 触摸反馈 */
+        .touch-feedback {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(155, 93, 229, 0.4);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 1000;
+            animation: ripple 0.6s ease-out;
+        }
+        
+        @keyframes ripple {
+            0% { width: 0; height: 0; opacity: 0.7; }
+            100% { width: 100px; height: 100px; opacity: 0; }
+        }
+        
+        /* 加载动画 */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            transition: opacity 0.5s ease;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255, 255, 255, 0.1);
+            border-top: 5px solid var(--accent-purple);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 480px) {
+            .app-title {
+                font-size: 1.6rem;
+            }
+            
+            .emotion-grid {
+                gap: 12px;
+            }
+            
+            .emotion-card {
+                padding: 18px 12px;
+                min-height: 120px;
+            }
+            
+            .emotion-icon {
+                font-size: 2rem;
+            }
+            
+            .action-btn {
+                padding: 18px;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .app-container {
+                max-width: 500px;
+                margin: 0 auto;
+                box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+            }
+            
+            .app-header {
+                border-radius: 0;
+            }
+        }
+        
+        /* 横屏优化 */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .app-header {
+                padding: 15px 20px 10px;
+            }
+            
+            .app-title {
+                font-size: 1.5rem;
+                margin-bottom: 3px;
+            }
+            
+            .app-subtitle {
+                font-size: 0.8rem;
+            }
+            
+            .tab-nav {
+                margin: 10px 20px;
+            }
+            
+            .tab-btn {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+            
+            #gameCanvas {
+                height: 65vh;
+                min-height: 250px;
+            }
+            
+            .game-stats {
+                padding: 12px;
+                margin: 10px 0 15px;
+            }
+            
+            .stat-value {
+                font-size: 1.5rem;
+            }
+        }
+        
+        /* iOS Safari 特定优化 */
+        @supports (-webkit-touch-callout: none) {
+            .app-container {
+                min-height: -webkit-fill-available;
+            }
+            
+            .tab-content {
+                padding-bottom: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 加载动画 -->
+    <div class="loading" id="loadingScreen">
+        <div class="loading-spinner"></div>
+        <p>正在加载情绪释放空间...</p>
+    </div>
+    
+    <!-- 主应用容器 -->
+    <div class="app-container">
+        <!-- 头部 -->
+        <header class="app-header">
+            <h1 class="app-title"><i class="fas fa-cloud-moon-rain"></i> 情绪释放空间</h1>
+            <p class="app-subtitle">安全匿名 | 触摸互动 | 移动优化</p>
+        </header>
+        
+        <!-- 标签导航 -->
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-tab="express">
+                <i class="fas fa-heart-circle-bolt tab-icon"></i>
+                <span>情绪表达</span>
+            </button>
+            <button class="tab-btn" data-tab="game">
+                <i class="fas fa-gamepad tab-icon"></i>
+                <span>释放游戏</span>
+            </button>
+            <button class="tab-btn" data-tab="insights">
+                <i class="fas fa-chart-line tab-icon"></i>
+                <span>情绪洞察</span>
+            </button>
+        </nav>
+        
+        <!-- 标签内容区域 -->
+        <div class="tab-content">
+            <!-- 情绪表达标签页 -->
+            <div id="express-tab" class="tab-pane active">
+                <h2 class="section-title"><i class="fas fa-heart-circle-bolt"></i> 选择你的情绪</h2>
+                
+                <div class="emotion-grid">
+                    <div class="emotion-card anger" data-emotion="anger">
+                        <i class="fas fa-fire emotion-icon"></i>
+                        <div class="emotion-name">愤怒/烦躁</div>
+                        <div class="emotion-desc">感到生气、不满或易怒</div>
+                    </div>
+                    
+                    <div class="emotion-card sadness" data-emotion="sadness">
+                        <i class="fas fa-cloud-rain emotion-icon"></i>
+                        <div class="emotion-name">悲伤/沮丧</div>
+                        <div class="emotion-desc">感到难过、失落或忧郁</div>
+                    </div>
+                    
+                    <div class="emotion-card anxiety" data-emotion="anxiety">
+                        <i class="fas fa-wind emotion-icon"></i>
+                        <div class="emotion-name">焦虑/不安</div>
+                        <div class="emotion-desc">感到紧张、担忧或害怕</div>
+                    </div>
+                    
+                    <div class="emotion-card stress" data-emotion="stress">
+                        <i class="fas fa-weight-hanging emotion-icon"></i>
+                        <div class="emotion-name">压力/负担</div>
+                        <div class="emotion-desc">感到压力大、不堪重负</div>
+                    </div>
+                </div>
+                
+                <div class="intensity-slider-container">
+                    <div class="slider-header">
+                        <h3 class="section-title"><i class="fas fa-sliders-h"></i> 情绪强度</h3>
+                        <div class="intensity-value" id="intensityValue">3</div>
+                    </div>
+                    
+                    <input type="range" min="1" max="5" value="3" class="intensity-slider" id="intensitySlider">
+                    
+                    <div class="intensity-labels">
+                        <span>轻微</span>
+                        <span>较轻</span>
+                        <span>中等</span>
+                        <span>较重</span>
+                        <span>强烈</span>
+                    </div>
+                </div>
+                
+                <h3 class="section-title"><i class="fas fa-comment-dots"></i> 描述你的情绪（可选）</h3>
+                <textarea class="emotion-textarea" id="emotionText" placeholder="是什么事情让你有这种感受？你可以自由地写下任何想法，这里完全安全且匿名..."></textarea>
+                
+                <div class="primary-actions">
+                    <button class="action-btn release" id="releaseBtn">
+                        <i class="fas fa-bolt"></i>
+                        <span>释放情绪到游戏空间</span>
+                    </button>
+                    
+                    <button class="action-btn clear" id="clearBtn">
+                        <i class="fas fa-trash-can"></i>
+                        <span>清空所有情绪</span>
+                    </button>
+                </div>
+                
+                <div class="quote-card" id="quoteBox">
+                    <p class="quote-text">"允许自己感受所有情绪，即使是那些不愉快的，这是自我关怀的一部分。"</p>
+                    <p class="quote-author">- 情绪释放空间</p>
+                </div>
+                
+                <div class="privacy-note">
+                    <p><i class="fas fa-shield-heart"></i> <strong>隐私保护说明：</strong> 本应用完全在您的设备上运行，所有数据仅保存在本地。我们不会收集、存储或传输您的任何个人信息或情绪内容。</p>
+                </div>
+            </div>
+            
+            <!-- 游戏标签页 -->
+            <div id="game-tab" class="tab-pane">
+                <h2 class="section-title"><i class="fas fa-gamepad"></i> 情绪释放游戏</h2>
+                
+                <div class="game-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="cloudCount">0</div>
+                        <div class="stat-label">情绪云团</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="clearedCount">0</div>
+                        <div class="stat-label">已净化</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="score">0</div>
+                        <div class="stat-label">净化值</div>
+                    </div>
+                </div>
+                
+                <canvas id="gameCanvas"></canvas>
+                
+                <div class="game-instructions">
+                    <p><i class="fas fa-hand-point-up"></i> <strong>游戏操作指南：</strong></p>
+                    <p>• 点击情绪云团来净化它们</p>
+                    <p>• 长按并拖动可以移动云团位置</p>
+                    <p>• 双指缩放可以调整云团大小</p>
+                    <p>• 在"情绪表达"标签页添加更多情绪</p>
+                </div>
+                
+                <div class="primary-actions">
+                    <button class="action-btn help" id="helpBtn">
+                        <i class="fas fa-hand-holding-heart"></i>
+                        <span>需要心理支持资源</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 情绪洞察标签页 -->
+            <div id="insights-tab" class="tab-pane">
+                <h2 class="section-title"><i class="fas fa-chart-line"></i> 情绪洞察</h2>
+                
+                <div class="quote-card">
+                    <p class="quote-text">"了解自己的情绪模式是情绪健康的第一步。以下是你最近的情绪释放记录："</p>
+                </div>
+                
+                <div class="game-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalReleased">0</div>
+                        <div class="stat-label">总释放次数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="avgIntensity">0</div>
+                        <div class="stat-label">平均强度</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="mostCommon">-</div>
+                        <div class="stat-label">最常见情绪</div>
+                    </div>
+                </div>
+                
+                <div class="intensity-slider-container">
+                    <h3 class="section-title"><i class="fas fa-brain"></i> 情绪健康小贴士</h3>
+                    <p style="margin-top: 10px; line-height: 1.6;">
+                        1. 每天花几分钟关注自己的情绪状态<br>
+                        2. 给情绪命名有助于降低其强度<br>
+                        3. 运动和呼吸练习可以帮助调节情绪<br>
+                        4. 与信任的人分享感受可以减轻负担<br>
+                        5. 允许自己感受所有情绪，不要压抑
+                    </p>
+                </div>
+                
+                <div class="privacy-note">
+                    <p><i class="fas fa-info-circle"></i> 这些数据仅保存在您的设备本地，关闭页面后会被清除。如需长期记录，请考虑使用日记应用。</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 底部 -->
+        <footer class="app-footer">
+            <p>情绪释放空间 移动版 © 2023</p>
+            <p>此工具不能替代专业心理咨询</p>
+        </footer>
+    </div>
+    
+    <!-- 帮助/资源模态框 -->
+    <div class="modal" id="helpModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title"><i class="fas fa-hand-holding-heart"></i> 心理健康资源</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <p>如果您正在经历情绪困扰，以下资源可能对您有帮助：</p>
+            <ul class="resources-list">
+                <li><a href="https://www.crisisservicescanada.ca/zh/" target="_blank"><i class="fas fa-phone"></i> 加拿大危机服务 (24/7)</a></li>
+                <li><a href="https://suicideprevention.ca/thinking-about-suicide/find-a-crisis-centre/" target="_blank"><i class="fas fa-lifesaver"></i> 加拿大自杀预防服务</a></li>
+                <li><a href="https://www.psychologytoday.com/ca" target="_blank"><i class="fas fa-user-md"></i> 寻找心理咨询师</a></li>
+                <li><a href="https://www.heretohelp.bc.ca" target="_blank"><i class="fas fa-hands-helping"></i> 心理健康自助资源</a></li>
+            </ul>
+            <p><strong>紧急情况：</strong> 如果您或您认识的人处于紧急危险中，请拨打 911 或前往最近的急诊室。</p>
+            <p style="margin-top: 20px; font-size: 0.9rem; color: #aaa;">注意：这些链接将引导您到外部网站。</p>
+        </div>
+    </div>
+
+    <script>
+        // 等待页面完全加载
+        document.addEventListener('DOMContentLoaded', function() {
+            // 隐藏加载画面
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                }, 500);
+            }, 800);
+            
+            // 获取Canvas和上下文
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // 设置Canvas尺寸
+            function resizeCanvas() {
+                const gameTab = document.getElementById('game-tab');
+                canvas.width = gameTab.clientWidth;
+                canvas.height = Math.min(window.innerHeight * 0.5, 500);
+            }
+            
+            // 初始调整和监听窗口变化
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            window.addEventListener('orientationchange', () => {
+                setTimeout(resizeCanvas, 100);
+            });
+            
+            // 游戏状态
+            let emotionClouds = [];
+            let selectedCloud = null;
+            let offsetX = 0, offsetY = 0;
+            let clearedCount = 0;
+            let score = 0;
+            let totalReleased = 0;
+            let emotionStats = {
+                anger: { count: 0, totalIntensity: 0 },
+                sadness: { count: 0, totalIntensity: 0 },
+                anxiety: { count: 0, totalIntensity: 0 },
+                stress: { count: 0, totalIntensity: 0 }
+            };
+            
+            // 触摸反馈效果
+            function createTouchFeedback(x, y) {
+                const feedback = document.createElement('div');
+                feedback.className = 'touch-feedback';
+                feedback.style.left = `${x}px`;
+                feedback.style.top = `${y}px`;
+                document.body.appendChild(feedback);
+                
+                setTimeout(() => {
+                    feedback.remove();
+                }, 600);
+            }
+            
+            // 情绪类型配置
+            const emotionConfig = {
+                anger: { color: '#E63946', emoji: '🔥', name: '愤怒' },
+                sadness: { color: '#2A9D8F', emoji: '😢', name: '悲伤' },
+                anxiety: { color: '#F4A261', emoji: '😰', name: '焦虑' },
+                stress: { color: '#415A77', emoji: '😫', name: '压力' }
+            };
+            
+            // 积极语录库
+            const positiveQuotes = [
+                { text: "情绪就像天气，它们会来，也会过去。承认它们的存在是疗愈的第一步。", author: "情绪释放空间" },
+                { text: "允许自己感受所有情绪，即使是那些不愉快的，这是自我关怀的一部分。", author: "情绪释放空间" },
+                { text: "每一次情绪的释放，都是为心灵腾出空间迎接新的可能性。", author: "情绪释放空间" },
+                { text: "你不需要永远积极，只需要永远真实地对待自己的感受。", author: "情绪释放空间" },
+                { text: "感受情绪并不会削弱你，反而会让你更完整、更强大。", author: "情绪释放空间" },
+                { text: "负面情绪不是你的敌人，它们只是需要被听见和理解的信息。", author: "情绪释放空间" },
+                { text: "给自己许可去感受，也给自己许可去释放。", author: "情绪释放空间" },
+                { text: "情绪的潮起潮落是自然的，你不需要与浪潮搏斗，只需要学会冲浪。", author: "情绪释放空间" }
+            ];
+            
+            // 情绪云团类
+            class EmotionCloud {
+                constructor(type, intensity, text = '') {
+                    this.id = Date.now() + Math.random();
+                    this.type = type;
+                    this.intensity = intensity; // 1-5
+                    this.text = text;
+                    this.config = emotionConfig[type];
+                    
+                    // 随机位置（确保在Canvas内）
+                    this.x = Math.random() * (canvas.width - 120) + 60;
+                    this.y = Math.random() * (canvas.height - 120) + 60;
+                    
+                    // 大小基于强度
+                    this.radius = 35 + (intensity * 7);
+                    
+                    // 移动速度
+                    this.vx = (Math.random() - 0.5) * 1.5;
+                    this.vy = (Math.random() - 0.5) * 1.5;
+                    
+                    // 透明度
+                    this.alpha = 0.85;
+                    
+                    // 是否正在被净化
+                    this.clearing = false;
+                    this.clearProgress = 0;
+                    
+                    // 是否被选中
+                    this.selected = false;
+                    
+                    // 缩放相关
+                    this.scale = 1;
+                    this.targetScale = 1;
+                    this.scaleSpeed = 0.05;
+                }
+                
+                // 绘制情绪云团
+                draw() {
+                    ctx.save();
+                    
+                    // 如果正在被净化，绘制净化效果
+                    if (this.clearing) {
+                        ctx.globalAlpha = this.alpha * (1 - this.clearProgress);
+                        
+                        // 绘制净化光环
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.radius + 25 * this.clearProgress, 0, Math.PI * 2);
+                        ctx.fillStyle = '#2A9D8F';
+                        ctx.globalAlpha = 0.25 * (1 - this.clearProgress);
+                        ctx.fill();
+                        
+                        // 绘制净化粒子
+                        for (let i = 0; i < 6; i++) {
+                            const angle = (i / 6) * Math.PI * 2 + this.clearProgress * Math.PI * 2;
+                            const particleX = this.x + Math.cos(angle) * (this.radius + 15 * this.clearProgress);
+                            const particleY = this.y + Math.sin(angle) * (this.radius + 15 * this.clearProgress);
+                            
+                            ctx.beginPath();
+                            ctx.arc(particleX, particleY, 4 * (1 - this.clearProgress), 0, Math.PI * 2);
+                            ctx.fillStyle = '#2A9D8F';
+                            ctx.globalAlpha = 0.6 * (1 - this.clearProgress);
+                            ctx.fill();
+                        }
+                    }
+                    
+                    ctx.globalAlpha = this.alpha;
+                    
+                    // 应用缩放
+                    ctx.translate(this.x, this.y);
+                    ctx.scale(this.scale, this.scale);
+                    ctx.translate(-this.x, -this.y);
+                    
+                    // 绘制云团主体
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    
+                    // 创建渐变
+                    const gradient = ctx.createRadialGradient(
+                        this.x, this.y, 0,
+                        this.x, this.y, this.radius
+                    );
+                    
+                    gradient.addColorStop(0, `${this.config.color}90`);
+                    gradient.addColorStop(1, `${this.config.color}40`);
+                    
+                    ctx.fillStyle = gradient;
+                    ctx.fill();
+                    
+                    // 绘制云团边框
+                    ctx.strokeStyle = this.config.color;
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                    
+                    // 如果被选中，绘制选中效果
+                    if (this.selected) {
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.radius + 8, 0, Math.PI * 2);
+                        ctx.strokeStyle = '#FFFFFF';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([5, 5]);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
+                    
+                    // 绘制情绪图标
+                    ctx.font = `${this.radius * 0.6}px Arial`;
+                    ctx.fillStyle = 'white';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(this.config.emoji, this.x, this.y);
+                    
+                    // 绘制强度指示器
+                    ctx.font = 'bold 13px Arial';
+                    ctx.fillStyle = 'white';
+                    ctx.fillText(`${this.intensity}/5`, this.x, this.y + this.radius + 12);
+                    
+                    // 如果有文字内容，绘制简略提示
+                    if (this.text && this.text.length > 0) {
+                        ctx.font = '11px Arial';
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                        ctx.fillText('💬', this.x, this.y + this.radius + 25);
+                    }
+                    
+                    ctx.restore();
+                }
+                
+                // 更新云团状态
+                update() {
+                    // 更新缩放
+                    if (Math.abs(this.scale - this.targetScale) > 0.01) {
+                        this.scale += (this.targetScale - this.scale) * this.scaleSpeed;
+                    }
+                    
+                    // 如果正在被净化，更新净化进度
+                    if (this.clearing) {
+                        this.clearProgress += 0.04;
+                        if (this.clearProgress >= 1) {
+                            // 从数组中移除
+                            const index = emotionClouds.findIndex(cloud => cloud.id === this.id);
+                            if (index !== -1) {
+                                emotionClouds.splice(index, 1);
+                                clearedCount++;
+                                score += this.intensity * 10;
+                                updateStats();
+                                
+                                // 显示新的积极语录
+                                showRandomQuote();
+                            }
+                        }
+                        return;
+                    }
+                    
+                    // 移动云团
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    
+                    // 边界检测
+                    if (this.x < this.radius || this.x > canvas.width - this.radius) {
+                        this.vx *= -1;
+                        this.x = this.x < this.radius ? this.radius : canvas.width - this.radius;
+                    }
+                    
+                    if (this.y < this.radius || this.y > canvas.height - this.radius) {
+                        this.vy *= -1;
+                        this.y = this.y < this.radius ? this.radius : canvas.height - this.radius;
+                    }
+                    
+                    // 轻微随机移动
+                    this.vx += (Math.random() - 0.5) * 0.08;
+                    this.vy += (Math.random() - 0.5) * 0.08;
+                    
+                    // 限制速度
+                    const speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+                    const maxSpeed = 1.8;
+                    if (speed > maxSpeed) {
+                        this.vx = (this.vx / speed) * maxSpeed;
+                        this.vy = (this.vy / speed) * maxSpeed;
+                    }
+                }
+                
+                // 检查是否被点击
+                isPointInside(x, y) {
+                    const distance = Math.sqrt((x - this.x) ** 2 + (y - this.y) ** 2);
+                    return distance <= this.radius * Math.max(this.scale, 1);
+                }
+                
+                // 开始净化
+                startClearing() {
+                    this.clearing = true;
+                    this.clearProgress = 0;
+                }
+                
+                // 设置缩放
+                setScale(newScale) {
+                    this.targetScale = Math.max(0.5, Math.min(2, newScale));
+                }
+            }
+            
+            // 更新统计显示
+            function updateStats() {
+                document.getElementById('cloudCount').textContent = emotionClouds.length;
+                document.getElementById('clearedCount').textContent = clearedCount;
+                document.getElementById('score').textContent = score;
+                
+                // 更新洞察标签页的统计
+                document.getElementById('totalReleased').textContent = totalReleased;
+                
+                // 计算平均强度
+                let totalIntensity = 0;
+                let totalEmotions = 0;
+                
+                for (const emotion in emotionStats) {
+                    totalIntensity += emotionStats[emotion].totalIntensity;
+                    totalEmotions += emotionStats[emotion].count;
+                }
+                
+                const avgIntensity = totalEmotions > 0 ? (totalIntensity / totalEmotions).toFixed(1) : '0';
+                document.getElementById('avgIntensity').textContent = avgIntensity;
+                
+                // 找到最常见的情绪
+                let mostCommonEmotion = '-';
+                let maxCount = 0;
+                
+                for (const emotion in emotionStats) {
+                    if (emotionStats[emotion].count > maxCount) {
+                        maxCount = emotionStats[emotion].count;
+                        mostCommonEmotion = emotionConfig[emotion].name;
+                    }
+                }
+                
+                if (mostCommonEmotion !== '-') {
+                    document.getElementById('mostCommon').textContent = mostCommonEmotion;
+                }
+            }
+            
+            // 显示随机积极语录
+            function showRandomQuote() {
+                const randomQuote = positiveQuotes[Math.floor(Math.random() * positiveQuotes.length)];
+                document.querySelector('.quote-text').textContent = `"${randomQuote.text}"`;
+                document.querySelector('.quote-author').textContent = `- ${randomQuote.author}`;
+            }
+            
+            // 添加情绪云团
+            function addEmotionCloud() {
+                const selectedEmotion = document.querySelector('.emotion-card.active')?.dataset.emotion;
+                const intensity = parseInt(document.getElementById('intensitySlider').value);
+                const text = document.getElementById('emotionText').value;
+                
+                if (!selectedEmotion) {
+                    alert('请先选择一种情绪类型');
+                    return;
+                }
+                
+                const cloud = new EmotionCloud(selectedEmotion, intensity, text);
+                emotionClouds.push(cloud);
+                
+                // 更新统计
+                emotionStats[selectedEmotion].count++;
+                emotionStats[selectedEmotion].totalIntensity += intensity;
+                totalReleased++;
+                
+                // 清空输入
+                document.getElementById('emotionText').value = '';
+                
+                // 切换到游戏标签页
+                switchTab('game');
+                
+                updateStats();
+            }
+            
+            // 游戏主循环
+            function gameLoop() {
+                // 清空Canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // 绘制背景网格
+                drawBackground();
+                
+                // 更新并绘制所有云团
+                emotionClouds.forEach(cloud => {
+                    cloud.update();
+                    cloud.draw();
+                });
+                
+                requestAnimationFrame(gameLoop);
+            }
+            
+            // 绘制背景网格
+            function drawBackground() {
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+                ctx.lineWidth = 1;
+                
+                // 垂直线
+                const gridSize = 40;
+                for (let x = 0; x < canvas.width; x += gridSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, canvas.height);
+                    ctx.stroke();
+                }
+                
+                // 水平线
+                for (let y = 0; y < canvas.height; y += gridSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(canvas.width, y);
+                    ctx.stroke();
+                }
+            }
+            
+            // 标签页切换
+            function switchTab(tabName) {
+                // 更新标签按钮
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.tab === tabName) {
+                        btn.classList.add('active');
+                    }
+                });
+                
+                // 更新标签内容
+                document.querySelectorAll('.tab-pane').forEach(pane => {
+                    pane.classList.remove('active');
+                });
+                
+                document.getElementById(`${tabName}-tab`).classList.add('active');
+                
+                // 如果切换到游戏标签页，重新调整Canvas大小
+                if (tabName === 'game') {
+                    setTimeout(resizeCanvas, 50);
+                }
+            }
+            
+            // 触摸和鼠标事件处理
+            function setupTouchEvents() {
+                let isDragging = false;
+                let isPinching = false;
+                let initialPinchDistance = 0;
+                let selectedCloudForPinch = null;
+                let lastTouchTime = 0;
+                
+                // 获取触摸点在Canvas上的坐标
+                function getTouchPos(touch) {
+                    const rect = canvas.getBoundingClientRect();
+                    return {
+                        x: touch.clientX - rect.left,
+                        y: touch.clientY - rect.top
+                    };
+                }
+                
+                // 处理触摸开始
+                function handleTouchStart(e) {
+                    e.preventDefault();
+                    const touches = e.touches;
+                    
+                    // 单点触摸
+                    if (touches.length === 1) {
+                        const touch = touches[0];
+                        const pos = getTouchPos(touch);
+                        
+                        // 检查是否点击了云团
+                        for (let i = emotionClouds.length - 1; i >= 0; i--) {
+                            if (emotionClouds[i].isPointInside(pos.x, pos.y) && !emotionClouds[i].clearing) {
+                                selectedCloud = emotionClouds[i];
+                                selectedCloud.selected = true;
+                                offsetX = pos.x - selectedCloud.x;
+                                offsetY = pos.y - selectedCloud.y;
+                                isDragging = true;
+                                
+                                // 创建触摸反馈
+                                createTouchFeedback(touch.clientX, touch.clientY);
+                                break;
+                            }
+                        }
+                    } 
+                    // 双点触摸（捏合手势）
+                    else if (touches.length === 2) {
+                        isPinching = true;
+                        
+                        // 计算两个触摸点之间的距离
+                        const touch1 = getTouchPos(touches[0]);
+                        const touch2 = getTouchPos(touches[1]);
+                        initialPinchDistance = Math.sqrt(
+                            Math.pow(touch2.x - touch1.x, 2) + 
+                            Math.pow(touch2.y - touch1.y, 2)
+                        );
+                        
+                        // 找到两个触摸点中间的位置
+                        const centerX = (touch1.x + touch2.x) / 2;
+                        const centerY = (touch1.y + touch2.y) / 2;
+                        
+                        // 检查中间点是否在某个云团上
+                        for (let i = emotionClouds.length - 1; i >= 0; i--) {
+                            if (emotionClouds[i].isPointInside(centerX, centerY) && !emotionClouds[i].clearing) {
+                                selectedCloudForPinch = emotionClouds[i];
+                                break;
+                            }
+                        }
+                    }
+                }
+                
+                // 处理触摸移动
+                function handleTouchMove(e) {
+                    e.preventDefault();
+                    const touches = e.touches;
+                    
+                    // 单点拖动
+                    if (touches.length === 1 && isDragging && selectedCloud) {
+                        const touch = touches[0];
+                        const pos = getTouchPos(touch);
+                        
+                        selectedCloud.x = pos.x - offsetX;
+                        selectedCloud.y = pos.y - offsetY;
+                        
+                        // 确保云团在Canvas内
+                        selectedCloud.x = Math.max(selectedCloud.radius, Math.min(canvas.width - selectedCloud.radius, selectedCloud.x));
+                        selectedCloud.y = Math.max(selectedCloud.radius, Math.min(canvas.height - selectedCloud.radius, selectedCloud.y));
+                    }
+                    // 双点捏合缩放
+                    else if (touches.length === 2 && isPinching && selectedCloudForPinch) {
+                        const touch1 = getTouchPos(touches[0]);
+                        const touch2 = getTouchPos(touches[1]);
+                        const currentDistance = Math.sqrt(
+                            Math.pow(touch2.x - touch1.x, 2) + 
+                            Math.pow(touch2.y - touch1.y, 2)
+                        );
+                        
+                        // 计算缩放比例
+                        const scaleChange = currentDistance / initialPinchDistance;
+                        selectedCloudForPinch.setScale(scaleChange);
+                    }
+                }
+                
+                // 处理触摸结束
+                function handleTouchEnd(e) {
+                    e.preventDefault();
+                    const touches = e.touches;
+                    const now = Date.now();
+                    
+                    // 如果是单点触摸结束且不是拖动（快速点击）
+                    if (touches.length === 0 && !isDragging && (now - lastTouchTime) > 300) {
+                        // 处理点击事件（净化云团）
+                        if (e.changedTouches && e.changedTouches.length === 1) {
+                            const touch = e.changedTouches[0];
+                            const pos = getTouchPos(touch);
+                            
+                            // 检查是否点击了云团
+                            for (let i = emotionClouds.length - 1; i >= 0; i--) {
+                                if (emotionClouds[i].isPointInside(pos.x, pos.y) && !emotionClouds[i].clearing) {
+                                    emotionClouds[i].startClearing();
+                                    
+                                    // 创建触摸反馈
+                                    createTouchFeedback(touch.clientX, touch.clientY);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    
+                    // 重置状态
+                    if (selectedCloud) {
+                        selectedCloud.selected = false;
+                        selectedCloud = null;
+                    }
+                    
+                    isDragging = false;
+                    isPinching = false;
+                    selectedCloudForPinch = null;
+                    lastTouchTime = now;
+                }
+                
+                // 鼠标事件（为桌面浏览器兼容）
+                function handleMouseDown(e) {
+                    e.preventDefault();
+                    const rect = canvas.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    // 检查是否点击了云团
+                    for (let i = emotionClouds.length - 1; i >= 0; i--) {
+                        if (emotionClouds[i].isPointInside(x, y) && !emotionClouds[i].clearing) {
+                            selectedCloud = emotionClouds[i];
+                            selectedCloud.selected = true;
+                            offsetX = x - selectedCloud.x;
+                            offsetY = y - selectedCloud.y;
+                            isDragging = true;
+                            break;
+                        }
+                    }
+                }
+                
+                function handleMouseMove(e) {
+                    if (isDragging && selectedCloud) {
+                        e.preventDefault();
+                        const rect = canvas.getBoundingClientRect();
+                        const x = e.clientX - rect.left;
+                        const y = e.clientY - rect.top;
+                        
+                        selectedCloud.x = x - offsetX;
+                        selectedCloud.y = y - offsetY;
+                        
+                        // 确保云团在Canvas内
+                        selectedCloud.x = Math.max(selectedCloud.radius, Math.min(canvas.width - selectedCloud.radius, selectedCloud.x));
+                        selectedCloud.y = Math.max(selectedCloud.radius, Math.min(canvas.height - selectedCloud.radius, selectedCloud.y));
+                    }
+                }
+                
+                function handleMouseUp(e) {
+                    e.preventDefault();
+                    
+                    // 如果不是拖动，处理点击事件
+                    if (!isDragging) {
+                        const rect = canvas.getBoundingClientRect();
+                        const x = e.clientX - rect.left;
+                        const y = e.clientY - rect.top;
+                        
+                        // 检查是否点击了云团
+                        for (let i = emotionClouds.length - 1; i >= 0; i--) {
+                            if (emotionClouds[i].isPointInside(x, y) && !emotionClouds[i].clearing) {
+                                emotionClouds[i].startClearing();
+                                break;
+                            }
+                        }
+                    }
+                    
+                    if (selectedCloud) {
+                        selectedCloud.selected = false;
+                        selectedCloud = null;
+                    }
+                    
+                    isDragging = false;
+                }
+                
+                // 添加事件监听器
+                canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+                canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+                canvas.addEventListener('touchend', handleTouchEnd, { passive: false });
+                canvas.addEventListener('touchcancel', handleTouchEnd, { passive: false });
+                
+                // 为桌面浏览器添加鼠标事件
+                canvas.addEventListener('mousedown', handleMouseDown);
+                canvas.addEventListener('mousemove', handleMouseMove);
+                canvas.addEventListener('mouseup', handleMouseUp);
+                canvas.addEventListener('mouseleave', handleMouseUp);
+            }
+            
+            // 事件监听器设置
+            function setupEventListeners() {
+                // 情绪卡片点击
+                document.querySelectorAll('.emotion-card').forEach(card => {
+                    card.addEventListener('click', function() {
+                        document.querySelectorAll('.emotion-card').forEach(c => c.classList.remove('active'));
+                        this.classList.add('active');
+                    });
+                    
+                    // 添加触摸反馈
+                    card.addEventListener('touchstart', function(e) {
+                        createTouchFeedback(e.touches[0].clientX, e.touches[0].clientY);
+                    });
+                });
+                
+                // 强度滑块
+                const intensitySlider = document.getElementById('intensitySlider');
+                const intensityValue = document.getElementById('intensityValue');
+                
+                intensitySlider.addEventListener('input', function() {
+                    intensityValue.textContent = this.value;
+                });
+                
+                // 标签页切换
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        switchTab(this.dataset.tab);
+                    });
+                });
+                
+                // 释放情绪按钮
+                document.getElementById('releaseBtn').addEventListener('click', addEmotionCloud);
+                
+                // 清空所有情绪按钮
+                document.getElementById('clearBtn').addEventListener('click', function() {
+                    if (emotionClouds.length === 0) {
+                        alert('当前没有情绪云团需要清空');
+                        return;
+                    }
+                    
+                    if (confirm('确定要清空所有情绪云团吗？这将释放所有当前的情绪。')) {
+                        emotionClouds = [];
+                        clearedCount = 0;
+                        score = 0;
+                        updateStats();
+                        showRandomQuote();
+                    }
+                });
+                
+                // 帮助按钮
+                document.getElementById('helpBtn').addEventListener('click', function() {
+                    document.getElementById('helpModal').style.display = 'flex';
+                });
+                
+                // 关闭模态框
+                document.getElementById('closeModal').addEventListener('click', function() {
+                    document.getElementById('helpModal').style.display = 'none';
+                });
+                
+                // 点击模态框外部关闭
+                document.getElementById('helpModal').addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.style.display = 'none';
+                    }
+                });
+            }
+            
+            // 初始化游戏
+            function init() {
+                setupEventListeners();
+                setupTouchEvents();
+                showRandomQuote();
+                updateStats();
+                
+                // 添加一些初始示例云团
+                setTimeout(() => {
+                    emotionClouds.push(new EmotionCloud('stress', 4, '工作压力太大了'));
+                    emotionClouds.push(new EmotionCloud('sadness', 3, '今天感到有些孤独'));
+                    emotionStats.stress.count++;
+                    emotionStats.stress.totalIntensity += 4;
+                    emotionStats.sadness.count++;
+                    emotionStats.sadness.totalIntensity += 3;
+                    totalReleased += 2;
+                    updateStats();
+                }, 1500);
+                
+                // 启动游戏循环
+                gameLoop();
+                
+                // 防止双击缩放
+                let lastTouchEnd = 0;
+                document.addEventListener('touchend', function(event) {
+                    const now = Date.now();
+                    if (now - lastTouchEnd <= 300) {
+                        event.preventDefault();
+                    }
+                    lastTouchEnd = now;
+                }, false);
+                
+                // 添加到主屏幕提示（仅限移动设备）
+                if (window.matchMedia('(display-mode: standalone)').matches) {
+                    console.log('已添加到主屏幕');
+                }
+            }
+            
+            // 开始游戏
+            init();
+        });
+    </script>
+</body>
+</html>
